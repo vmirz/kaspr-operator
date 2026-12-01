@@ -1,12 +1,10 @@
 # Kaspr Helm
 
-This Helm repository is designed to simplify the deployment and management of the `kaspr-operator` and related custom resources in your Kubernetes cluster. 
+This Helm chart is designed to simplify the deployment and management of the `kaspr-operator` and its custom resource definitions in your Kubernetes cluster.
 
 ## Introduction
 
-This repository comes with two charts:
-- The `operator` chart is for deploying the kaspr kubernetes operator application.
-- The `resources` chart is for deploying kaspr custom resources in Kubernetes environments.
+The `operator` chart deploys the Kaspr Kubernetes operator application.
 
 ## Prerequisites
 
@@ -28,13 +26,6 @@ This repository comes with two charts:
    helm install kaspr-operator charts/operator -n kaspr-operator --create-namespace
    ```
 
-3. **Install Kaspr custom resources**:
-
-    To properly create the resources you want, you should provide a custom values file that overrides the default settings to meet your specific configuration needs. You can use the -f or --values flag to specify your own values file during the installation. For example, if you have a custom values file named `my-app-values.yaml`, you can install a resource like this:
-   ```
-   helm install kaspr-scheduler charts/resources -f my-app-values.yaml
-   ```
-
 ## Custom Resource Definitions (CRDs)
 
 CRDs are included in the `/crds` directory of the operator chart and are installed automatically with the Helm chart. However, they need to be manually updated or removed when necessary.
@@ -54,9 +45,8 @@ CRDs are included in the `/crds` directory of the operator chart and are install
 The Helm chart supports configurations through values files:
 
 - **`charts/operator/values.yaml`**: Configures the deployment of the Kaspr operator.
-- **`charst/reseources/values.yaml`**: Configures the Kaspr related custom resources.
 
-Refer to these files for detailed configuration options. You should provide a custom values file that overrides the default settings when deploying kaspr custom resources to meet your specific needs.
+Refer to this file for detailed configuration options.
 
 ## Operator Installation Modes
 
