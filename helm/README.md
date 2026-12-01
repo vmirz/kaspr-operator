@@ -1,72 +1,77 @@
-# Kaspr Helm
+# Kaspr operator chart
 
-This Helm chart is designed to simplify the deployment and management of the `kaspr-operator` and its custom resource definitions in your Kubernetes cluster.
+The Helm chart of the Kaspr operator: the operator's Deployment, its service account, RBAC and service, and the Kaspr custom resource definitions (CRDs).
 
-## Introduction
-
-The `operator` chart deploys the Kaspr Kubernetes operator application.
+| Chart | Published at | Version |
+|---|---|---|
+| `charts/operator` (`kaspr-operator`) | `oci://ghcr.io/vmirz/charts/kaspr-operator` | Its own. `appVersion` is the operator version. |
 
 ## Prerequisites
 
 - Kubernetes cluster
-- Helm 3.x
+- Helm 3.8 or later, for charts in an OCI registry
 
-## Getting Started
+## Install
 
-1. **Clone the repository**:
-   ```
-   git clone https://github.com/totalwinelabs/kaspr-helm.git
-   cd kaspr-helm
-   ```
+From GHCR:
 
-2. **Install the Kaspr operator**:
+```
+helm install kaspr-operator oci://ghcr.io/vmirz/charts/kaspr-operator --version <chart version> \
+  -n kaspr-operator --create-namespace
+```
 
-    The command below installs the Kaspr operator using the default values file included with the chart, which is sufficient for most deployments. However, if you wish to fine-tune the deployment according to your specific needs, you can provide your own values file.
-   ```
-   helm install kaspr-operator charts/operator -n kaspr-operator --create-namespace
-   ```
+From a clone of this repository:
 
-## Custom Resource Definitions (CRDs)
+```
+git clone https://github.com/vmirz/kaspr-operator.git
+helm install kaspr-operator kaspr-operator/helm/charts/operator -n kaspr-operator --create-namespace
+```
 
-CRDs are included in the `/crds` directory of the operator chart and are installed automatically with the Helm chart. However, they need to be manually updated or removed when necessary.
+The defaults in `charts/operator/values.yaml` suit most deployments. To change them, pass your own values file with `-f`.
 
-- **Updating CRDs**:
+## Custom resource definitions (CRDs)
+
+The CRDs are in `charts/operator/crds/`, their only copy. Helm installs them with the chart, but never upgrades or deletes them.
+
+- Upgrade them with the chart:
   ```
-  kubectl apply -f ./charts/operator/crds
+  helm show crds oci://ghcr.io/vmirz/charts/kaspr-operator --version <chart version> | kubectl apply -f -
   ```
-
-- **Removing CRDs**:
+  Or from a clone: `kubectl apply -f helm/charts/operator/crds`.
+- Remove them. This deletes every Kaspr resource in the cluster, so delete those first, while the operator still runs: each carries the operator's finalizer, and without the operator neither its deletion nor the CRD's finishes.
   ```
-  kubectl delete -f ./charts/operator/crds
+  kubectl delete -f helm/charts/operator/crds
   ```
 
 ## Configuration
 
-The Helm chart supports configurations through values files:
+`charts/operator/values.yaml` holds every setting with its default.
 
-- **`charts/operator/values.yaml`**: Configures the deployment of the Kaspr operator.
+- Watched namespaces:
+  - Cluster-wide: `operator.watchAnyNamespace: true`, the default.
+  - Specific namespaces: `operator.watchAnyNamespace: false`, and the namespaces in `operator.watchNamespaces`. The operator's own namespace is always included.
+- Image: `kasprio/kaspr-operator` at the chart's `appVersion`, by default. Each release publishes the same image as `ghcr.io/vmirz/kaspr-operator`: `--set operator.image.repository=ghcr.io/vmirz/kaspr-operator`.
 
-Refer to this file for detailed configuration options.
-
-## Operator Installation Modes
-
-- **Cluster-wide**: Set `watchAnyNamespace` to `True` in operator's `values.yaml` for the operator to monitor resources across all namespaces.
-- **Namespace-specific**: Define specific namespaces in `watchNamespaces` in `operator.values.yaml`. The operator's deployment namespace is always included.
-
-## Uninstallation
-
-To uninstall the Kaspr operator:
+## Uninstall
 
 ```
 helm uninstall kaspr-operator -n kaspr-operator
 ```
 
-Remember to manually remove the CRDs if necessary.
+The CRDs stay. To remove them, see above.
 
-## Support
+## Releases
 
-For issues or questions, please open an issue in the GitHub repository.
+A tag `v<operator version>` publishes the operator image to Docker Hub and GHCR, then this chart to GHCR (`.github/workflows/release.yml`). The release's pull request changes:
+
+| File | Change |
+|---|---|
+| `kaspr/__init__.py` | `__version__`: the operator version |
+| `kaspr/types/config/kaspr_versions.yaml` | An entry, when the release brings a new Kaspr version |
+| `helm/charts/operator/Chart.yaml` | `appVersion`: the operator version. `version`: the chart's own, bumped at every release. |
+
+The workflow publishes nothing if the tag, `__version__` and `appVersion` are not one version, or if the chart version is already published.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE.md file for details.
+MIT, see [LICENSE](LICENSE).

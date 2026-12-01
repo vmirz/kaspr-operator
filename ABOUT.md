@@ -217,7 +217,8 @@ Reconciliation is event-driven. All work for one app runs in its timer, one piec
 ### **Code Organization**
 ```
 kaspr-operator/
-├── helm/charts/operator/crds/      # CRD YAML definitions
+├── helm/charts/operator/           # Helm chart: the operator's Deployment and RBAC
+│   └── crds/                       # CRD YAML definitions
 ├── kaspr/
 │   ├── app.py                      # Main entry point, Kopf startup
 │   ├── handlers/                   # Kopf event handlers
@@ -245,8 +246,7 @@ kaspr-operator/
 │       ├── base.py                # OperatorSensor base class
 │       ├── prometheus.py          # PrometheusMonitor
 │       └── delegate.py            # SensorDelegate multiplexer
-├── examples/                       # Example CRD manifests
-└── deploy/helm/                    # Helm chart
+└── examples/                       # Example CRD manifests
 ```
 
 ---
