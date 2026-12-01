@@ -1,0 +1,414 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: kaspragents.kaspr.io
+spec:
+  scope: Namespaced
+  group: kaspr.io
+  names:
+    kind: KasprAgent
+    plural: kaspragents
+    singular: kaspragent
+    shortNames:
+      - kagents
+      - kagent
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              x-kubernetes-preserve-unknown-fields: true
+              properties:
+                description:
+                  type: string
+                  description: A short description of what this agent does.
+                isolatedPartitions:
+                  type: boolean
+                  description: Isolate processing by input topic partitions
+                  default: false
+                noack:
+                  type: boolean
+                  description: If true, disables automatic event acknowledgments after processing. For kafka events, this means offsets will not be commited until events are manually acknowledged.
+                  default: false
+                input:
+                  description: Input to stream processing.
+                  type: object
+                  properties:
+                    declare:
+                      type: boolean
+                      description: If true, the agent will create the input topic/channel if it does not exist.
+                    topic:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          description: Topic names to subscribe to
+                        pattern:
+                          type: string
+                          description: Regex pattern of topic names to subscribe to
+                        keySerializer:
+                          type: string
+                          description: Serializer for the key of the message
+                          enum: ["raw", "json", "pickle", "binary"]
+                        valueSerializer:
+                          type: string
+                          description: Serializer for the value of the message
+                          enum: ["raw", "json", "pickle", "binary"]
+                        partitions:
+                          type: integer
+                          description: Number of partitions for the topic. Optional.
+                        retention:
+                          type: integer
+                          description: Retention period for the topic in seconds. Optional.
+                        compacting:
+                          type: boolean
+                          description: Whether log compaction is enabled for the topic. Optional.
+                        deleting:
+                          type: boolean
+                          description: Whether log deletion is enabled for the topic. Optional.
+                        replicas:
+                          type: integer
+                          description: Number of replicas for the topic. Optional.
+                        config:
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                          description: "Additional configuration for the topic as key-value pairs, such as `cleanup.policy: compact`. A value may be a string, number or boolean; the app receives it as a string. Optional."
+                      anyOf:
+                        - required: ["name"]
+                        - required: ["pattern"]
+                    channel:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          description: The name of the channel to write to.
+                      required:
+                        - name
+                    take:
+                      type: object
+                      description: Buffering configuration for the input.
+                      properties:
+                        max:
+                          type: integer
+                          description: Maximum number of events to buffer
+                        within:
+                          type: string
+                          description: Time window for buffering events (e.g., "10s", "5m")
+                      required:
+                        - max
+                        - within
+                  anyOf:
+                    - required: ["topic"]
+                    - required: ["channel"]
+                output:
+                  description: Send received values to topics, channels, or any custom callable.
+                  type: object
+                  properties:
+                    topics:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            description: Topic name to publish to
+                          nameSelector:
+                            type: object
+                            properties:
+                              entrypoint:
+                                type: string
+                                description: Name of the function to run.                            
+                              python:
+                                type: string
+                                description: Python code to run.
+                            required:
+                              - python
+                          declare:
+                            type: boolean
+                            description: If true, declare the output topic once lazily before the first publish.
+                          ack:
+                            type: boolean
+                            description: Wait for acknoledgement from the broker before considering the message sent
+                          keySerializer:
+                            type: string
+                            description: Serializer for the key of the message
+                            enum: ["raw", "json", "pickle", "binary"]
+                          valueSerializer:
+                            type: string
+                            description: Serializer for the value of the message
+                            enum: ["raw", "json", "pickle", "binary"]
+                          partitions:
+                            type: integer
+                            description: Number of partitions for the topic. Optional.
+                          retention:
+                            type: integer
+                            description: Retention period for the topic in seconds. Optional.
+                          compacting:
+                            type: boolean
+                            description: Whether log compaction is enabled for the topic. Optional.
+                          deleting:
+                            type: boolean
+                            description: Whether log deletion is enabled for the topic. Optional.
+                          replicas:
+                            type: integer
+                            description: Number of replicas for the topic. Optional.
+                          config:
+                            type: object
+                            x-kubernetes-preserve-unknown-fields: true
+                            description: "Additional configuration for the topic as key-value pairs, such as `cleanup.policy: compact`. A value may be a string, number or boolean; the app receives it as a string. Optional."
+                          keySelector:
+                            type: object
+                            properties:
+                              entrypoint:
+                                type: string
+                                description: Name of the function to run.                            
+                              python:
+                                type: string
+                                description: Python code to run.
+                            required:
+                              - python
+                          valueSelector:
+                            type: object
+                            properties:
+                              entrypoint:
+                                type: string
+                                description: Name of the function to run.                               
+                              python:
+                                type: string
+                                description: Python code to run.
+                            required:
+                              - python
+                          partitionSelector:
+                            type: object
+                            properties:
+                              entrypoint:
+                                type: string
+                                description: Name of the function to run.                               
+                              python:
+                                type: string
+                                description: Python code to run.
+                            required:
+                              - python
+                          headersSelector:
+                            type: object
+                            properties:
+                              entrypoint:
+                                type: string
+                                description: Name of the function to run.                            
+                              python:
+                                type: string
+                                description: Python code to run.
+                            required:
+                              - python
+                          predicate:
+                            type: object
+                            properties:
+                              entrypoint:
+                                type: string
+                                description: Name of the function to run.                               
+                              python:
+                                type: string
+                                description: Python code to run.
+                            required:
+                              - python
+                        anyOf:
+                          - required: ["name"]
+                          - required: ["nameSelector"]
+                processors:
+                  description: Chain of processors that modify input values
+                  type: object
+                  properties:
+                    pipeline:
+                      type: array
+                      items:
+                        type: string
+                        description: Sequence of operations to run.
+                    init:
+                      description: Initialization code to run.
+                      type: object
+                      properties:
+                        entrypoint:
+                          type: string
+                          description: Name of the function to run.                         
+                        python:
+                          type: string
+                          description: Python code to run.
+                      required:
+                        - python
+                    operations:
+                      description: Chain of operations to run on input events.
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            description: The name of the operation.
+                          tables:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                name:
+                                  type: string
+                                  description: The name of the table.
+                                paramName:
+                                  type: string
+                                  description: The name of the function parameter to use for the table.
+                              required:
+                                - name
+                                - paramName
+                          topicSend:
+                            description: Send a message to a kafka topic.
+                            type: object
+                            properties:
+                              name:
+                                type: string
+                                description: Name of the kafka topic to send the message to.
+                              nameSelector:
+                                type: object
+                                properties:
+                                  entrypoint:
+                                    type: string
+                                    description: Name of the function to run.
+                                  python:
+                                    type: string
+                                    description: Python code to run.
+                                required:
+                                  - python
+                              declare:
+                                type: boolean
+                                description: If true, declare the output topic once lazily before the first publish.
+                              ack:
+                                type: boolean
+                                description: Wait for acknoledgement from the broker before considering the message sent
+                              passThrough:
+                                type: boolean
+                                description: Preserve the original processor value for downstream pipeline steps after publishing.
+                              keySerializer:
+                                type: string
+                                description: Serializer for the key of the message
+                                enum: ["raw", "json", "pickle", "binary"]
+                              valueSerializer:
+                                type: string
+                                description: Serializer for the value of the message
+                                enum: ["raw", "json", "pickle", "binary"]
+                              partitions:
+                                type: integer
+                                description: Number of partitions for the topic. Optional.
+                              retention:
+                                type: integer
+                                description: Retention period for the topic in seconds. Optional.
+                              compacting:
+                                type: boolean
+                                description: Whether log compaction is enabled for the topic. Optional.
+                              deleting:
+                                type: boolean
+                                description: Whether log deletion is enabled for the topic. Optional.
+                              replicas:
+                                type: integer
+                                description: Number of replicas for the topic. Optional.
+                              config:
+                                type: object
+                                x-kubernetes-preserve-unknown-fields: true
+                                description: "Additional configuration for the topic as key-value pairs, such as `cleanup.policy: compact`. A value may be a string, number or boolean; the app receives it as a string. Optional."
+                              keySelector:
+                                type: object
+                                description: Python code to determine the key of the message
+                                properties:
+                                  entrypoint:
+                                    type: string
+                                    description: Name of the function to run.
+                                  python:
+                                    type: string
+                                    description: Python code to run.
+                                required:
+                                  - python
+                              valueSelector:
+                                type: object
+                                description: Python code to determine the value of the message
+                                properties:
+                                  entrypoint:
+                                    type: string
+                                    description: Name of the function to run.
+                                  python:
+                                    type: string
+                                    description: Python code to run.
+                                required:
+                                  - python
+                              partitionSelector:
+                                type: object
+                                description: Python code to determine the topic partition of the message
+                                properties:
+                                  entrypoint:
+                                    type: string
+                                    description: Name of the function to run.
+                                  python:
+                                    type: string
+                                    description: Python code to run.
+                                required:
+                                  - python
+                              headersSelector:
+                                type: object
+                                description: Python code to determine the headers of the message
+                                properties:
+                                  entrypoint:
+                                    type: string
+                                    description: Name of the function to run.
+                                  python:
+                                    type: string
+                                    description: Python code to run.
+                                required:
+                                  - python
+                              predicate:
+                                type: object
+                                description: Python code to determine if the message should be sent
+                                properties:
+                                  entrypoint:
+                                    type: string
+                                    description: Name of the function to run.
+                                  python:
+                                    type: string
+                                    description: Python code to run.
+                                required:
+                                  - python
+                            anyOf:
+                              - required: ["name"]
+                              - required: ["nameSelector"]
+                          map:
+                            type: object
+                            properties:
+                              entrypoint:
+                                type: string
+                                description: Name of the function to run.                               
+                              python:
+                                type: string
+                                description: Python code to run.
+                            required:
+                              - python
+                          filter:
+                            type: object
+                            properties:
+                              entrypoint:
+                                type: string
+                                description: Name of the function to run.                               
+                              python:
+                                type: string
+                                description: Python code to run.
+                            required:
+                              - python
+                        required:
+                          - name
+                      required:
+                        - pipeline
+                        - operations
+              required:
+                - input
+            status:
+              type: object
+              x-kubernetes-preserve-unknown-fields: true
