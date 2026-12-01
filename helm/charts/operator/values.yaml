@@ -1,0 +1,130 @@
+# This file is for deploying the kaspr CRDs and operator application.
+
+operator:
+  # Deploy the kaspr operator
+  enable: True
+  
+  namespaceOverride: ""
+
+  # Set to `True` if you want the operator to be "cluster-wide" and operate over all namespaces.
+  # If false, 
+  watchAnyNamespace: True
+
+  # Specific namespace to watch over. The namespace the operator is deployed to is automatically included.
+  # If you set `watchNamespaces` to the same value as ``.Release.Namespace` (e.g. `helm ... --namespace $NAMESPACE`),
+  # the chart will fail because duplicate RoleBindings will be attempted to be created in the same namespace
+  watchNamespaces: []
+
+  rbac:
+    # Set to `yes` to create all necessary roles and role bindings for the operator to function.
+    # Otherwise, you will need to manage RBAC manually.
+    create: yes
+  createGlobalResources: true
+
+  image:
+    repository: kasprio/kaspr-operator
+    pullPolicy: IfNotPresent
+    # Overrides the image tag whose default is the chart appVersion.
+    tag: ""
+
+  imagePullSecrets: []
+  nameOverride: ""
+  fullnameOverride: ""
+
+  serviceAccount:
+    # Specifies whether a service account should be created
+    create: true
+    # Automatically mount a ServiceAccount's API credentials?
+    automount: true
+    # Annotations to add to the service account
+    annotations: {}
+    # The name of the service account to use.
+    # If not set and create is true, a name is generated using the fullname template
+    name: ""
+
+  podAnnotations: {}
+  podLabels: {}
+
+  podSecurityContext: {}
+    # fsGroup: 2000
+
+  securityContext: {}
+    # capabilities:
+    #   drop:
+    #   - ALL
+    # readOnlyRootFilesystem: true
+    # runAsNonRoot: true
+    # runAsUser: 1000
+
+  service:
+    type: ClusterIP  
+    port: 80
+
+  env:
+    # Optional environment variables for the operator
+    # Set initial maximum replicas for HPA (if not specified, operator uses default)
+    initialMaxReplicas: ""
+    # Set HPA scale up policy - number of pods to add per scaling step
+    hpaScaleUpPolicyPodsPerStep: ""
+    # Set HPA scale up policy - period in seconds between scaling steps
+    hpaScaleUpPolicyPeriodSeconds: ""
+    # Set timeout in seconds for StatefulSet deletion operations
+    statefulsetDeletionTimeoutSeconds: ""
+    # Enable or disable client status checks
+    clientStatusCheckEnabled: ""
+    # Set client status check timeout in seconds
+    clientStatusCheckTimeoutSeconds: ""
+    # Set the interval in seconds between KasprApp status updates (default: 30)
+    statusUpdateIntervalSeconds: ""
+    # Set the interval in seconds between periodic reconciliations (default: 300; 0 disables)
+    reconcileIntervalSeconds: ""
+    # Rebalance a KasprApp's consumer group when a change to its agents, tables or tasks
+    # changes the topics it consumes (default: true)
+    autoRebalanceEnabled: ""
+    # Set the interval in seconds between KasprApp status updates while a rebalance is
+    # pending, so it follows the rollout that requires it closely (default: 5)
+    rebalanceCheckIntervalSeconds: ""
+    # Seconds a requested rebalance is given before the members' assignments are checked
+    # against the app's subscriptions (default: 15)
+    rebalanceVerifyDelaySeconds: ""
+    # Rebalance requests made for one subscription change while the members' settled
+    # assignments still do not match it (default: 3)
+    rebalanceMaxAttempts: ""
+    # Seconds after the first request within which a rebalance must take effect. Past them
+    # the operator stops requesting and reports the topics no member is assigned (default: 600)
+    rebalanceVerifyTimeoutSeconds: ""
+    # Enable automatic detection and recovery of members stuck in rebalancing state (default: true)
+    hungMemberDetectionEnabled: ""
+    # Time threshold in seconds before a rebalancing member is considered hung (default: 300)
+    hungRebalancingThresholdSeconds: ""
+    # Custom container image registry for Kaspr application images (default: Docker Hub)
+    # e.g. "myregistry.azurecr.io" will prefix all kaspr app images with this registry
+    kasprImageRegistry: ""
+    # Image used by Python packages installation init containers (default: python:3.12-bookworm)
+    pythonPackagesInitImage: ""
+    # How KasprApps without the kaspr.io/definitions-delivery annotation get their components:
+    # "components" (a ConfigMap and a mount per component) or "bundle" (all components in
+    # immutable ConfigMaps, one mount per shard). A change applies to an app only at its next
+    # rollout (default: components)
+    definitionsDeliveryDefault: ""
+    # Bytes of definitions a bundle shard holds before webviews spill into the next one
+    # (default: 524288; 65536 to 1000000)
+    definitionsBundleShardBytes: ""
+
+  resources: {}
+    # We usually recommend not to specify default resources and to leave this as a conscious
+    # choice for the user. This also increases chances charts run on environments with little
+    # resources, such as Minikube. If you do want to specify resources, uncomment the following
+    # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+    # limits:
+    #   cpu: 100m
+    #   memory: 128Mi
+    # requests:
+    #   cpu: 100m
+    #   memory: 128Mi
+
+  nodeSelector: {}
+
+  tolerations: []
+
+  affinity: {}

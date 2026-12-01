@@ -49,7 +49,7 @@ Critical settings in `kaspr/types/settings.py` control scaling behavior:
 - `CLIENT_STATUS_CHECK_ENABLED` - Web client health checking
 
 ### CRD Management
-CRDs in `crds/` use `x-kubernetes-preserve-unknown-fields: true` for flexible schemas. When modifying:
+CRDs in `helm/charts/operator/crds/` use `x-kubernetes-preserve-unknown-fields: true` for flexible schemas. When modifying:
 1. Update CRD YAML files
 2. Update corresponding schema in `kaspr/types/schemas/`
 3. Update model in `kaspr/types/models/`

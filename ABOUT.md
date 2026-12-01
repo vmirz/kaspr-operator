@@ -207,7 +207,7 @@ Reconciliation is event-driven. All work for one app runs in its timer, one piec
 - Kafka - Messaging backbone (via Kaspr framework)
 
 ### **Key Files for New CRD Development**
-1. `crds/<resource>.crd.yaml` - CRD definition
+1. `helm/charts/operator/crds/<resource>.crd.yaml` - CRD definition
 2. `kaspr/types/models/<resource>_spec.py` - Internal model
 3. `kaspr/types/schemas/<resource>_spec.py` - Validation schema
 4. `kaspr/handlers/<resource>.py` - Kopf event handlers
@@ -217,7 +217,8 @@ Reconciliation is event-driven. All work for one app runs in its timer, one piec
 ### **Code Organization**
 ```
 kaspr-operator/
-├── crds/                           # CRD YAML definitions
+├── helm/charts/operator/           # Helm chart: the operator's Deployment and RBAC
+│   └── crds/                       # CRD YAML definitions
 ├── kaspr/
 │   ├── app.py                      # Main entry point, Kopf startup
 │   ├── handlers/                   # Kopf event handlers
@@ -245,8 +246,7 @@ kaspr-operator/
 │       ├── base.py                # OperatorSensor base class
 │       ├── prometheus.py          # PrometheusMonitor
 │       └── delegate.py            # SensorDelegate multiplexer
-├── examples/                       # Example CRD manifests
-└── deploy/helm/                    # Helm chart
+└── examples/                       # Example CRD manifests
 ```
 
 ---
@@ -254,7 +254,7 @@ kaspr-operator/
 ## Common Patterns & Best Practices
 
 ### **Adding a New CRD**
-1. Define CRD YAML in `crds/` with `x-kubernetes-preserve-unknown-fields: true` for flexible schemas
+1. Define CRD YAML in `helm/charts/operator/crds/` with `x-kubernetes-preserve-unknown-fields: true` for flexible schemas
 2. Create model in `kaspr/types/models/<resource>_spec.py`
 3. Create schema in `kaspr/types/schemas/<resource>_spec.py`
 4. Implement handler in `kaspr/handlers/<resource>.py` with Kopf decorators

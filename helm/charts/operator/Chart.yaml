@@ -1,0 +1,19 @@
+apiVersion: v2
+name: kaspr-operator
+description: A Helm chart for deploying Kaspr kubernetes operator.
+home: https://github.com/vmirz/kaspr-operator
+# Pushed to GHCR, the first source becomes the chart's org.opencontainers.image.source, which links
+# the package to this repository.
+sources:
+  - https://github.com/vmirz/kaspr-operator
+
+type: application
+
+# The chart's own version, in Semantic Versioning (https://semver.org/). Every operator release
+# publishes the chart, so every release bumps it: the release workflow refuses a version that is
+# already published.
+version: 0.10.80
+
+# The operator version the chart deploys, __version__ in kaspr/__init__.py: the release workflow
+# refuses a tag where the two differ. The image tag defaults to it.
+appVersion: "0.20.1"

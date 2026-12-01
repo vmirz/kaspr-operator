@@ -16,7 +16,7 @@ from kaspr.types.schemas.kasprapp_spec import KasprAppSpecSchema
 from kaspr.types.settings import Settings
 
 
-CRD_PATH = Path(__file__).resolve().parents[2] / "crds" / "kasprapp.crd.yaml"
+CRD_PATH = Path(__file__).resolve().parents[2] / "helm" / "charts" / "operator" / "crds" / "kasprapp.crd.yaml"
 
 APP_SPEC = {
     "replicas": 2,
