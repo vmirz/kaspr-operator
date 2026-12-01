@@ -19,7 +19,7 @@ from kaspr.types.schemas.kasprwebview_spec import KasprWebViewResponseSpecSchema
 from kaspr.types.schemas.topicout import TopicOutSpecSchema
 from kaspr.utils.helpers import VerbatimKeys, camel_to_snake, ordered_dict_to_dict
 
-CRDS = Path(__file__).resolve().parents[2] / "crds"
+CRDS = Path(__file__).resolve().parents[2] / "helm" / "charts" / "operator" / "crds"
 
 #: Objects that are meant to be stored empty.
 EMPTY_ON_PURPOSE = {
